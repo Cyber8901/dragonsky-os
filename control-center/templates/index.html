@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DragonSky Control Center</title>
+<style>
+  :root{
+    --base:#1e1e2e;--mantle:#181825;--crust:#11111b;--surface:#313244;--surface2:#45475a;
+    --text:#cdd6f4;--sub:#a6adc8;--mauve:#cba6f7;--blue:#89b4fa;--green:#a6e3a1;
+    --yellow:#f9e2af;--red:#f38ba8;--teal:#94e2d5;--peach:#fab387;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'JetBrainsMono Nerd Font','JetBrains Mono',monospace;
+    background:radial-gradient(1200px 800px at 20% 0%,#302d41 0%,var(--base) 55%,var(--crust) 100%);
+    color:var(--text);min-height:100vh;padding:26px 34px 60px}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+  .brand{display:flex;align-items:center;gap:14px}
+  .brand .logo{font-size:30px;font-weight:800;letter-spacing:1px;
+    background:linear-gradient(92deg,var(--mauve),var(--blue),var(--teal));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .brand .tag{color:var(--sub);font-size:12px;letter-spacing:3px}
+  .clock{font-size:20px;color:var(--sub)}
+  .grid{display:grid;gap:18px}
+  .stats{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-bottom:24px}
+  .card{background:rgba(49,50,68,.45);backdrop-filter:blur(14px);border:1px solid rgba(203,166,247,.16);
+    border-radius:16px;padding:16px 18px;box-shadow:0 8px 30px rgba(0,0,0,.35);transition:.2s}
+  .card:hover{border-color:rgba(203,166,247,.4);transform:translateY(-2px)}
+  .card .k{font-size:11px;letter-spacing:2px;color:var(--sub);text-transform:uppercase}
+  .card .v{font-size:24px;font-weight:700;margin-top:6px}
+  .card .v small{font-size:13px;color:var(--sub);font-weight:400}
+  .bar{height:5px;border-radius:3px;background:var(--surface2);margin-top:10px;overflow:hidden}
+  .bar>i{display:block;height:100%;border-radius:3px;transition:width .5s}
+  .sec{font-size:13px;letter-spacing:3px;color:var(--mauve);text-transform:uppercase;margin:26px 0 12px;
+    display:flex;align-items:center;gap:10px}
+  .sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(203,166,247,.4),transparent)}
+  .row{display:flex;flex-wrap:wrap;gap:12px}
+  button,.btn{font-family:inherit;cursor:pointer;border:1px solid rgba(203,166,247,.25);
+    background:rgba(49,50,68,.5);color:var(--text);padding:9px 15px;border-radius:11px;font-size:13px;
+    transition:.15s;text-decoration:none;display:inline-flex;align-items:center;gap:7px}
+  button:hover,.btn:hover{background:var(--mauve);color:var(--crust);border-color:var(--mauve)}
+  input,select,textarea{font-family:inherit;background:rgba(17,17,27,.6);border:1px solid var(--surface2);
+    color:var(--text);padding:9px 12px;border-radius:11px;font-size:13px;outline:none}
+  input:focus,textarea:focus,select:focus{border-color:var(--mauve)}
+  .toolcats{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+  .toolcat{background:rgba(24,24,37,.5);border:1px solid rgba(69,71,90,.5);border-radius:16px;padding:16px}
+  .toolcat h3{font-size:13px;color:var(--blue);letter-spacing:2px;margin-bottom:12px;text-transform:uppercase}
+  .tool{display:flex;gap:8px;align-items:center;margin-bottom:9px}
+  .tool .tname{flex:0 0 128px;font-size:13px}
+  .tool input{flex:1;min-width:0;padding:6px 10px}
+  .tool button{padding:6px 12px;font-size:12px}
+  .eng-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .eng{background:rgba(148,226,213,.12);border:1px solid rgba(148,226,213,.3);color:var(--teal);
+    padding:6px 12px;border-radius:10px;font-size:12px}
+  .pill{padding:7px 16px;border-radius:20px;cursor:pointer;font-size:13px;border:1px solid var(--surface2);
+    background:rgba(24,24,37,.5)}
+  .pill.active{background:var(--mauve);color:var(--crust);border-color:var(--mauve);font-weight:700}
+  /* AI panel */
+  .ai{background:linear-gradient(160deg,rgba(49,50,68,.55),rgba(24,24,37,.55));
+    border:1px solid rgba(137,180,250,.3);border-radius:18px;padding:18px}
+  .ai .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .ai .badge{font-size:11px;color:var(--green);border:1px solid rgba(166,227,161,.4);
+    padding:3px 10px;border-radius:20px}
+  .ai .badge.off{color:var(--red);border-color:rgba(243,139,168,.4)}
+  .ai .actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+  .ai .actions button{font-size:12px;padding:7px 12px}
+  .ai textarea{width:100%;min-height:70px;resize:vertical;margin-bottom:10px}
+  .ai .out{background:rgba(17,17,27,.7);border:1px solid var(--surface2);border-radius:12px;
+    padding:14px;min-height:60px;max-height:340px;overflow:auto;white-space:pre-wrap;font-size:12.5px;
+    line-height:1.55;color:var(--text)}
+  .ai .ctl{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+  #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);
+    background:var(--surface);border:1px solid var(--mauve);color:var(--text);padding:12px 20px;
+    border-radius:12px;font-size:13px;transition:.3s;box-shadow:0 10px 40px rgba(0,0,0,.5);z-index:99}
+  #toast.show{transform:translateX(-50%) translateY(0)}
+  .svc{flex-direction:column;align-items:flex-start;gap:3px;min-width:180px}
+  .svc .d{font-size:11px;color:var(--sub)}
+  .spin{display:inline-block;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">◈ DragonSky</span><span class="tag">CONTROL&nbsp;CENTER</span></div>
+  <div style="display:flex;align-items:center;gap:14px">
+    <button onclick="loadDemo()" style="background:rgba(148,226,213,.15);border-color:rgba(148,226,213,.4);color:var(--teal)">▶ Demo Mode</button>
+    <div class="clock" id="clock">--:--:--</div>
+  </div>
+</header>
+
+<div class="grid stats" id="stats">
+  <div class="card"><div class="k">CPU</div><div class="v" id="cpu">–<small>%</small></div><div class="bar"><i id="cpubar" style="width:0;background:var(--green)"></i></div></div>
+  <div class="card"><div class="k">Memory</div><div class="v" id="ram">–</div><div class="bar"><i id="rambar" style="width:0;background:var(--blue)"></i></div></div>
+  <div class="card"><div class="k">Disk</div><div class="v" id="disk">–</div><div class="bar"><i id="diskbar" style="width:0;background:var(--peach)"></i></div></div>
+  <div class="card"><div class="k">VPN</div><div class="v" id="vpn" style="font-size:16px">–</div></div>
+  <div class="card"><div class="k">LAN</div><div class="v" id="lan" style="font-size:16px">–</div></div>
+  <div class="card"><div class="k">Docker</div><div class="v" id="docker">–<small> up</small></div></div>
+  <div class="card"><div class="k">AI</div><div class="v" id="aistat" style="font-size:14px">–</div></div>
+</div>
+
+<!-- AI Assistant -->
+<div class="sec">AI Assistant</div>
+<div class="ai">
+  <div class="head">
+    <strong style="color:var(--blue)">◇ DragonSky Assistant</strong>
+    <span class="badge" id="aibadge">{{model}}</span>
+  </div>
+  <div class="ctl">
+    <span style="color:var(--sub);font-size:12px">context:</span>
+    <select id="ai-eng"><option value="">— none —</option></select>
+    <span style="color:var(--sub);font-size:12px">backend:</span>
+    <select id="ai-backend">
+      <option value="agent">🤖 Claude agent (free · fast)</option>
+      <option value="local">⬇ Local Ollama (offline · slow, no GPU)</option>
+    </select>
+    <a class="btn" style="padding:6px 12px;font-size:12px" href="http://127.0.0.1:3737" target="_blank">◈ Fusion panel ↗</a>
+  </div>
+  <div class="actions">
+    <button onclick="ai('explain')">⚡ Explain output</button>
+    <button onclick="ai('next')">→ Next step</button>
+    <button onclick="ai('summarize')">▤ Summarize scan</button>
+    <button onclick="ai('draft_report')">✎ Draft report</button>
+    <button onclick="ai('fix')">⚙ Fix error</button>
+  </div>
+  <textarea id="ai-in" placeholder="Paste tool output / error, or ask a question. (Explain/Fix use this box; Next/Summarize/Draft pull from the selected engagement.)"></textarea>
+  <div class="row" style="margin-bottom:10px">
+    <button onclick="ai('chat')" style="background:var(--blue);color:var(--crust);border-color:var(--blue)">Ask ▷</button>
+    <button onclick="document.getElementById('ai-out').textContent=''">clear</button>
+    <button onclick="saveReport()">⤓ save to engagement/reports</button>
+  </div>
+  <div class="out" id="ai-out">Assistant ready (Claude agent — free &amp; fast; Ollama offline fallback). It proposes commands; you approve &amp; launch. Nothing fires at a target automatically.</div>
+</div>
+
+<!-- Platform -->
+<div class="sec">Platform</div>
+<div class="row" id="services">
+  {% for key, s in services.items() %}
+  <div class="card svc"><button onclick="svc('{{key}}','{{s.url or ''}}')">▶ {{key}}</button><span class="d">{{s.desc}}</span></div>
+  {% endfor %}
+</div>
+
+<!-- Engagements -->
+<div class="sec">Engagement Workspace</div>
+<div class="card">
+  <div class="row">
+    <input id="engname" placeholder="new engagement name (e.g. AcmeCorp)" style="flex:1;min-width:260px">
+    <button onclick="newEng()">✦ New Engagement</button>
+  </div>
+  <div class="eng-list" id="englist"></div>
+</div>
+
+<!-- Workflow Engine -->
+<div class="sec">Workflow Engine</div>
+<div class="card" style="border-color:rgba(203,166,247,.35)">
+  <div class="ctl" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
+    <select id="wf-select" onchange="renderWorkflow()"></select>
+    <input id="wf-eng" placeholder="engagement / project name" style="min-width:220px" oninput="loadWfState()">
+    <span style="color:var(--sub);font-size:12px">← the pipeline organizes everything into this project. You run &amp; review each step.</span>
+  </div>
+  <div id="wf-steps"></div>
+</div>
+
+<!-- Evidence Manager -->
+<div class="sec">Evidence Manager</div>
+<div class="card" style="border-color:rgba(148,226,213,.3)">
+  <div class="ctl" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+    <span style="color:var(--sub);font-size:12px">engagement:</span>
+    <select id="ev-eng" onchange="loadEvidence()"><option value="">— select —</option></select>
+    <input id="ev-search" placeholder="search across evidence…" style="flex:1;min-width:200px" onkeydown="if(event.key==='Enter')searchEvidence()">
+    <button onclick="searchEvidence()">🔎 Search</button>
+    <button onclick="captureScreenshot()" style="background:rgba(148,226,213,.15);border-color:rgba(148,226,213,.4);color:var(--teal)">📸 Capture screenshot</button>
+  </div>
+  <div style="display:grid;grid-template-columns:340px 1fr;gap:14px">
+    <div id="ev-list" style="max-height:360px;overflow:auto;border-right:1px solid rgba(69,71,90,.4);padding-right:10px">
+      <span style="color:var(--sub);font-size:12px">select an engagement to see captured evidence</span>
+    </div>
+    <div id="ev-view" class="out" style="max-height:360px;min-height:120px">Every tool you launch with an engagement selected is auto-saved here. Click a file to view; use search to grep across all of it.</div>
+  </div>
+</div>
+
+<!-- Tools with profile toggle -->
+<div class="sec">Tool Launcher
+  <span style="display:flex;gap:8px;margin-left:6px">
+    {% for pid, p in profiles.items() %}
+    <span class="pill {{'active' if loop.first else ''}}" id="pill-{{pid}}" onclick="setProfile('{{pid}}')">{{p.label}}</span>
+    {% endfor %}
+  </span>
+</div>
+{% for pid, p in profiles.items() %}
+<div class="toolcats profile" id="prof-{{pid}}" style="{{'' if loop.first else 'display:none'}}">
+  {% for cat, items in p.cats.items() %}
+  <div class="toolcat">
+    <h3>{{cat}}</h3>
+    {% for t in items %}
+    <div class="tool">
+      <span class="tname">{{t.name}}</span>
+      {% if t.args %}<input placeholder="target / args" id="in-{{pid}}-{{cat}}-{{t.name}}">{% else %}<span style="flex:1"></span>{% endif %}
+      <button onclick="launch('{{pid}}','{{cat}}','{{t.name}}')">↗</button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</div>
+{% endfor %}
+
+<div id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+let PROFILE="{{ profiles.keys()|list|first }}";
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600)}
+function barColor(p){return p<60?'var(--green)':p<85?'var(--yellow)':'var(--red)'}
+function setProfile(pid){PROFILE=pid;
+  document.querySelectorAll('.profile').forEach(e=>e.style.display='none');
+  $('prof-'+pid).style.display='grid';
+  document.querySelectorAll('.pill').forEach(e=>e.classList.remove('active'));
+  $('pill-'+pid).classList.add('active');}
+async function poll(){try{
+  const d=await(await fetch('/api/stats')).json();
+  $('clock').textContent=d.time;
+  if(d.cpu!==undefined){
+    $('cpu').innerHTML=d.cpu.toFixed(0)+'<small>% · '+d.cpu_cores+'c</small>';$('cpubar').style.width=d.cpu+'%';$('cpubar').style.background=barColor(d.cpu);
+    $('ram').innerHTML=d.ram_used+'<small>/'+d.ram_total+'G</small>';$('rambar').style.width=d.ram_pct+'%';$('rambar').style.background=barColor(d.ram_pct);
+    $('disk').innerHTML=d.disk_used+'<small>/'+d.disk_total+'G</small>';$('diskbar').style.width=d.disk_pct+'%';$('diskbar').style.background=barColor(d.disk_pct);}
+  $('vpn').textContent=d.vpn||'down';$('vpn').style.color=d.vpn?'var(--green)':'var(--red)';
+  $('lan').textContent=d.lan;$('docker').innerHTML=d.docker+'<small> up</small>';
+  $('aistat').textContent=d.ai?'online':'offline';$('aistat').style.color=d.ai?'var(--green)':'var(--red)';
+  const b=$('aibadge');if(d.ai){b.classList.remove('off');b.textContent=d.ai}else{b.classList.add('off');b.textContent='offline'}
+}catch(e){}}
+async function loadEng(){const list=await(await fetch('/api/engagements')).json();
+  $('englist').innerHTML=list.length?list.map(e=>`<span class="eng">${e.name} · ${e.mtime}</span>`).join(''):'<span style="color:var(--sub);font-size:12px">no engagements yet</span>';
+  const sel=$('ai-eng');sel.innerHTML='<option value="">— none —</option>'+list.map(e=>`<option value="${e.name}">${e.name}</option>`).join('');
+  if(typeof syncEvEng==='function')syncEvEng();}
+async function newEng(){const name=$('engname').value.trim();if(!name)return toast('enter a name');
+  const r=await(await fetch('/api/engagement',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name})})).json();
+  if(r.ok){toast('✓ created '+name);$('engname').value='';loadEng()}else toast('✗ '+r.error)}
+function activeEngagement(){return ($('wf-eng')&&$('wf-eng').value.trim())||($('ai-eng')&&$('ai-eng').value)||'';}
+async function launch(profile,category,name){const inp=$('in-'+profile+'-'+category+'-'+name);const target=inp?inp.value.trim():'';
+  const engagement=activeEngagement();
+  const r=await(await fetch('/api/launch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({profile,category,name,target,engagement})})).json();
+  toast(r.ok?(r.captured?'↗ '+r.cmd+'  ⤓ '+r.captured:'↗ '+r.cmd+(engagement?'':'  (no engagement — not captured)')):'✗ '+r.error);
+  if(r.ok&&r.captured)setTimeout(loadEvidence,1500)}
+async function svc(name,url){const r=await(await fetch('/api/service',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name})})).json();
+  toast(r.ok?'▶ '+name:'✗ '+r.error);if(r.ok&&url)setTimeout(()=>window.open(url,'_blank'),1500)}
+async function ai(action){const out=$('ai-out');
+  out.innerHTML='<span class="spin">◇</span> thinking…';
+  const body={action,text:$('ai-in').value,engagement:$('ai-eng').value,backend:$('ai-backend').value};
+  try{const r=await(await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})).json();
+    out.textContent=r.ok?r.reply:'✗ '+r.error;out._last=r.ok?r.reply:'';}
+  catch(e){out.textContent='✗ '+e}}
+async function saveReport(){const eng=$('ai-eng').value;const txt=$('ai-out')._last||$('ai-out').textContent;
+  if(!eng)return toast('pick an engagement first');if(!txt||txt.length<10)return toast('nothing to save');
+  const r=await(await fetch('/api/engagement',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:eng})})).json();
+  // append via ai save endpoint reuse: write through a tiny fetch to /api/savereport
+  const s=await(await fetch('/api/savereport',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({engagement:eng,text:txt})})).json();
+  toast(s.ok?'⤓ saved → '+s.path:'✗ '+s.error)}
+// ── Workflow engine ──────────────────────────────────────────────────────
+let WF={};
+async function loadWorkflows(){WF=await(await fetch('/api/workflows')).json();
+  const sel=$('wf-select');sel.innerHTML=Object.entries(WF).map(([id,w])=>`<option value="${id}">${w.label}</option>`).join('');
+  renderWorkflow();}
+async function loadWfState(){const eng=$('wf-eng').value.trim();if(!eng){renderWorkflow();return;}
+  const st=await(await fetch('/api/workflow/state?engagement='+encodeURIComponent(eng))).json();
+  renderWorkflow(st.done||[]);}
+function renderWorkflow(done=[]){const wid=$('wf-select').value;const w=WF[wid];if(!w)return;
+  $('wf-steps').innerHTML=w.steps.map((s,i)=>{
+    const isDone=done.includes(s.id);
+    const badge={project:'📁',manual:'✎',tool:'↗',ai:'🤖'}[s.kind]||'•';
+    const needsTarget=(s.kind==='tool'||s.kind==='project'||(s.kind==='ai'&&s.hint));
+    return `<div class="wf-step" style="display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid rgba(69,71,90,.4)">
+      <div style="flex:0 0 26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+        background:${isDone?'var(--green)':'var(--surface)'};color:${isDone?'var(--crust)':'var(--sub)'};font-size:13px">${isDone?'✓':i+1}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13.5px">${badge} ${s.title}</div>
+        ${s.note?`<div style="font-size:11px;color:var(--sub);margin-top:3px">${s.note}</div>`:''}
+        <div id="wfres-${s.id}" style="font-size:11.5px;color:var(--teal);margin-top:5px;white-space:pre-wrap"></div>
+      </div>
+      <div style="flex:0 0 auto;display:flex;gap:6px;align-items:center">
+        ${needsTarget?`<input id="wfin-${s.id}" placeholder="${s.hint||'name'}" style="width:150px;padding:6px 9px">`:''}
+        <button onclick="runStep('${s.id}')" style="padding:6px 13px;font-size:12px">${isDone?'re-run':'run'}</button>
+      </div>
+    </div>`;}).join('');}
+async function runStep(sid){const wid=$('wf-select').value;const eng=$('wf-eng').value.trim();
+  const inp=$('wfin-'+sid);const target=inp?inp.value.trim():'';
+  const res=$('wfres-'+sid);res.textContent='running…';
+  const r=await(await fetch('/api/workflow/step',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({workflow:wid,step:sid,engagement:eng||target,target})})).json();
+  if(!r.ok){res.textContent='✗ '+r.error;res.style.color='var(--red)';return;}
+  res.style.color='var(--teal)';
+  const rr=r.result;
+  res.textContent=(rr.msg||'done')+(rr.saved?'\n⤓ saved: '+rr.saved:'')+(rr.reply?'\n\n'+rr.reply.slice(0,900):'');
+  if(r.engagement&&!eng)$('wf-eng').value=r.engagement;
+  loadWfState();loadEng();toast('✓ '+sid);}
+async function loadDemo(){toast('seeding demo…');
+  const r=await(await fetch('/api/demo',{method:'POST'})).json();
+  if(!r.ok){toast('✗ '+r.error);return;}
+  await loadEng();
+  $('wf-eng').value='DEMO-AcmeCorp';$('ai-eng').value='DEMO-AcmeCorp';
+  syncEvEng();$('ev-eng').value='DEMO-AcmeCorp';loadEvidence();
+  loadWfState();
+  toast('▶ Demo loaded — DEMO-AcmeCorp (fabricated, safe). Try AI ▸ Summarize / Draft report.');
+  window.scrollTo({top:document.querySelector('.sec')?.offsetTop||0,behavior:'smooth'});}
+// ── Evidence Manager ─────────────────────────────────────────────────────
+function evEng(){return $('ev-eng').value;}
+async function loadEvidence(){const eng=evEng();if(!eng){$('ev-list').innerHTML='<span style="color:var(--sub);font-size:12px">select an engagement</span>';return;}
+  const items=await(await fetch('/api/evidence?engagement='+encodeURIComponent(eng))).json();
+  $('ev-list').innerHTML=items.length?items.map(f=>`
+    <div onclick="viewEvidence('${f.dir}','${f.name}')" style="cursor:pointer;padding:7px 8px;border-radius:8px;margin-bottom:4px;background:rgba(17,17,27,.5);font-size:12px" onmouseover="this.style.background='rgba(203,166,247,.15)'" onmouseout="this.style.background='rgba(17,17,27,.5)'">
+      <span style="color:${f.kind==='image'?'var(--teal)':'var(--blue)'}">${f.kind==='image'?'🖼':'📄'}</span>
+      <span style="color:var(--text)">${f.name}</span>
+      <span style="color:var(--sub);float:right">${f.dir} · ${f.mtime}</span>
+    </div>`).join(''):'<span style="color:var(--sub);font-size:12px">no evidence yet — launch a tool with this engagement selected</span>';}
+async function viewEvidence(dir,name){const eng=evEng();
+  const r=await(await fetch(`/api/evidence/view?engagement=${encodeURIComponent(eng)}&dir=${dir}&name=${encodeURIComponent(name)}`)).json();
+  if(!r.ok){$('ev-view').textContent='✗ '+r.error;return;}
+  if(r.image){$('ev-view').innerHTML=`<img src="${r.url}" style="max-width:100%;border-radius:8px">`;}
+  else{$('ev-view').textContent=r.text||'(empty)';}}
+async function searchEvidence(){const eng=evEng(),q=$('ev-search').value.trim();if(!eng||!q)return toast('pick engagement + query');
+  const hits=await(await fetch(`/api/evidence/search?engagement=${encodeURIComponent(eng)}&q=${encodeURIComponent(q)}`)).json();
+  $('ev-view').innerHTML=hits.length?hits.map(h=>`<div style="margin-bottom:5px"><span style="color:var(--teal)">${h.file}:${h.line}</span> <span style="color:var(--text)">${h.text.replace(/</g,'&lt;')}</span></div>`).join(''):'<span style="color:var(--sub)">no matches</span>';}
+async function captureScreenshot(){const eng=evEng();if(!eng)return toast('pick an engagement first');
+  toast('📸 select a region on screen…');
+  const r=await(await fetch('/api/evidence/screenshot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({engagement:eng})})).json();
+  toast(r.ok?'📸 saved '+r.name:'✗ '+r.error);if(r.ok)loadEvidence();}
+function syncEvEng(){const cur=$('ev-eng').value;$('ev-eng').innerHTML='<option value="">— select —</option>'+
+  Array.from($('ai-eng').options).slice(1).map(o=>`<option value="${o.value}">${o.value}</option>`).join('');
+  if(cur)$('ev-eng').value=cur;}
+poll();setInterval(poll,2000);loadEng();loadWorkflows();
+// keep evidence engagement dropdown in sync after engagements load
+setTimeout(syncEvEng,600);
+// auto-load demo when opened with ?demo
+if(new URLSearchParams(location.search).has('demo')){setTimeout(loadDemo,900);}
+</script>
+</body>
+</html>
